@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WatchLinks from '../../components/WatchLinks.astro';
+import { getSerials, generateLinks } from '../../utils/data';
+
+export function getStaticPaths() {
+  const serials = getSerials();
+  return serials.map(s => ({
+    params: { slug: s.slug },
+    props: { serial: s },
+  }));
+}
+
+const { serial } = Astro.props;
+const links = generateLinks(serial, 'serial');
+const title = serial.name;
+const description = serial.about
+  ? serial.about.slice(0, 160)
+  : `Смотреть ${serial.name} онлайн. Ссылки на SeriesCast, Кинопоиск и другие сервисы.`;
+---
+
+<BaseLayout title={`${title} — смотреть онлайн | hdkinopoisk.com`} description={description}>
+  <div class="detail container">
+    <div class="breadcrumbs">
+      <a href="/">Главная</a>
+      <span class="sep">/</span>
+      <a href="/serials/">Сериалы</a>
+      <span class="sep">/</span>
+      <span>{title}</span>
+    </div>
+
+    {serial.backdrop && (
+      <div class="detail-backdrop">
+        <img src={serial.backdrop} alt={title} loading="eager" />
+      </div>
+    )}
+
+    <div class="detail-content">
+      <div class="detail-poster">
+        <img src={serial.poster || '/logo/Кинопоиск HD.png'} alt={title} loading="eager" />
+      </div>
+
+      <div class="detail-info">
+        <h1>{title}</h1>
+        {serial.ename && <div class="origin-title">{serial.ename}</div>}
+
+        <div class="detail-ratings">
+          {serial.kp_rating && (
+            <div class="rating-badge">
+              <span class="label">Кинопоиск</span>
+              {serial.kp_rating}
+            </div>
+          )}
+          {serial.imdb_rating && (
+            <div class="rating-badge">
+              <span class="label">IMDb</span>
+              {serial.imdb_rating}
+            </div>
+          )}
+        </div>
+
+        {serial.about && <p class="detail-overview">{serial.about}</p>}
+
+        <WatchLinks links={links} />
+      </div>
+    </div>
+
+    <!-- SeriesCast promo -->
+    <div class="promo">
+      <h3>Бесплатный пробный период на SeriesCast</h3>
+      <p>Подключи Telegram-бота и смотри «{title}» бесплатно 3 дня. Без карты, без VPN.</p>
+      <a href="/seriescast/" class="btn">&#9654; Как подключить</a>
+    </div>
+  </div>
+</BaseLayout>

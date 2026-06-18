@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MovieCard from '../../components/MovieCard.astro';
+import Pagination from '../../components/Pagination.astro';
+import { getMovies, ITEMS_PER_PAGE } from '../../utils/data';
+
+export function getStaticPaths() {
+  const movies = getMovies().sort((a, b) => parseFloat(b.kp_rating || '0') - parseFloat(a.kp_rating || '0'));
+  const totalPages = Math.ceil(movies.length / ITEMS_PER_PAGE);
+
+  return Array.from({ length: totalPages - 1 }, (_, i) => ({
+    params: { page: String(i + 2) },
+    props: {
+      movies: movies.slice((i + 1) * ITEMS_PER_PAGE, (i + 2) * ITEMS_PER_PAGE),
+      currentPage: i + 2,
+      totalPages,
+    },
+  }));
+}
+
+const { movies, currentPage, totalPages } = Astro.props;
+---
+
+<BaseLayout
+  title={`Фильмы — страница ${currentPage} | hdkinopoisk.com`}
+  description="Все фильмы с рейтингом и ссылками для просмотра онлайн. SeriesCast, Кинопоиск, Okko и другие сервисы."
+>
+  <div class="container page-title">
+    <h1>Фильмы</h1>
+    <p>Страница {currentPage}</p>
+  </div>
+
+  <div class="container">
+    <div class="grid">
+      {movies.map(m => (
+        <MovieCard
+          id={m.id}
+          slug={m.slug}
+          title={m.ru_title}
+          originTitle={m.origin_title}
+          kp_rating={m.kp_rating}
+          poster={m.poster}
+          type="movie"
+        />
+      ))}
+    </div>
+  </div>
+
+  <Pagination currentPage={currentPage} totalPages={totalPages} baseUrl="/movies" />
+</BaseLayout>

@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MovieCard from '../../components/MovieCard.astro';
+import Pagination from '../../components/Pagination.astro';
+import { getSerials, ITEMS_PER_PAGE } from '../../utils/data';
+
+const allSerials = getSerials().sort((a, b) => parseFloat(b.kp_rating || '0') - parseFloat(a.kp_rating || '0'));
+const serials = allSerials.slice(0, ITEMS_PER_PAGE);
+const totalPages = Math.ceil(allSerials.length / ITEMS_PER_PAGE);
+---
+
+<BaseLayout
+  title="Все сериалы — смотреть онлайн | hdkinopoisk.com"
+  description={`Каталог из ${allSerials.length.toLocaleString('ru')} сериалов с рейтингом и ссылками для просмотра онлайн. SeriesCast, Кинопоиск, START и другие сервисы.`}
+>
+  <div class="container page-title">
+    <h1>Сериалы</h1>
+    <p>{allSerials.length.toLocaleString('ru')} сериалов — смотреть онлайн на лучших сервисах</p>
+  </div>
+
+  <div class="container">
+    <div class="grid">
+      {serials.map(s => (
+        <MovieCard
+          id={s.id}
+          slug={s.slug}
+          title={s.name}
+          originTitle={s.ename}
+          kp_rating={s.kp_rating}
+          poster={s.poster}
+          type="serial"
+        />
+      ))}
+    </div>
+  </div>
+
+  <Pagination currentPage={1} totalPages={totalPages} baseUrl="/serials" />
+</BaseLayout>

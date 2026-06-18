@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PlatformCard from '../../components/PlatformCard.astro';
+import { getPlatforms } from '../../utils/data';
+
+const platforms = getPlatforms();
+const groups = [
+  { key: 'paid', title: 'Платные и официальные', emoji: '\u{1F7E2}', subtitle: 'Легальные стриминги с подпиской' },
+  { key: 'freemium', title: 'Почти бесплатно / без рекламы', emoji: '\u{1F7E1}', subtitle: 'Бесплатные или дешёвые альтернативы' },
+  { key: 'free', title: 'Бесплатно / с рекламой', emoji: '\u{1F534}', subtitle: 'Неофициальные сервисы' },
+] as const;
+---
+
+<BaseLayout
+  title="Все площадки для просмотра фильмов и сериалов — HD Кинопоиск"
+  description="Полный список площадок для просмотра фильмов и сериалов онлайн: Кинопоиск HD, Okko, IVI, START, Wink, Netflix, SeriesCast, HDrezka, LordFilm и другие. Цены, тип, наличие рекламы."
+>
+  <div class="container">
+    <div class="breadcrumbs">
+      <a href="/">Главная</a>
+      <span class="sep">/</span>
+      <span>Площадки</span>
+    </div>
+
+    <div class="page-title">
+      <h1>Все площадки для просмотра</h1>
+      <p>{platforms.paid.length + platforms.freemium.length + platforms.free.length} сервисов — от официальных до бесплатных</p>
+    </div>
+
+    <div class="promo" style="margin-top: 24px;">
+      <h3>Рекомендуем: SeriesCast</h3>
+      <p>Лучшее соотношение цены и качества. Без VPN, без карты — 3 дня бесплатно при подключении Telegram-бота.</p>
+      <a href="/seriescast/" class="btn">&#9654; Инструкция по подключению</a>
+    </div>
+
+    {groups.map(group => (
+      <section class="platforms-group" style="margin-top: 40px;">
+        <div class="platforms-group-header">
+          <span class="badge">{group.emoji}</span>
+          <h2>{group.title}</h2>
+          <span class="subtitle">{group.subtitle}</span>
+        </div>
+        <div class="platform-grid">
+          {platforms[group.key].map(p => <PlatformCard platform={p} />)}
+        </div>
+      </section>
+    ))}
+
+    <!-- SEO text -->
+    <section style="padding: 40px 0;">
+      <div class="seo-text">
+        <h2>Какую площадку выбрать?</h2>
+        <p>Если важна стабильность, легальность и эксклюзивы — выбирайте официальные сервисы: <strong>Кинопоиск HD</strong>, <strong>Okko</strong> или <strong>IVI</strong>. У них лучшее качество и новинки, но нужна подписка от 499 ₽/мес.</p>
+        <p>Если хотите сэкономить без потери качества — попробуйте <strong>SeriesCast</strong>: 3 дня бесплатно, без карты и VPN, после 0–300 ₽/мес без рекламы. <strong>Кинопаб</strong> и <strong>Soap4.me</strong> — проверенные дешёвые альтернативы.</p>
+        <p>Бесплатные сайты (HDrezka, LordFilm, Kinogo) работают с рекламой и могут быть недоступны из-за блокировок. Их стоит использовать как запасной вариант.</p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

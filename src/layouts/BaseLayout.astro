@@ -1,0 +1,70 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'HD Кинопоиск — все площадки для просмотра фильмов и сериалов онлайн. Альтернативы Кинопоиска, рейтинги, подборки и ссылки на лучшие сервисы.',
+} = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL.href} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a href="/" class="site-logo">HD<span>Кинопоиск</span></a>
+        <nav class="site-nav">
+          <a href="/" class={path === '/' ? 'active' : ''}>Главная</a>
+          <a href="/platforms/" class={path.startsWith('/platforms') ? 'active' : ''}>Площадки</a>
+          <a href="/sakhtv/" class={path.startsWith('/sakhtv') ? 'active' : ''}>SakhTV</a>
+          <a href="/movies/" class={path.startsWith('/movies') ? 'active' : ''}>Фильмы</a>
+          <a href="/serials/" class={path.startsWith('/serials') ? 'active' : ''}>Сериалы</a>
+          <a href="/collections/" class={path.startsWith('/collections') ? 'active' : ''}>Подборки</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-inner">
+          <p>&copy; {new Date().getFullYear()} hdkinopoisk.com — все площадки для просмотра фильмов и сериалов онлайн</p>
+          <div class="footer-links">
+            <a href="/platforms/">Площадки</a>
+            <a href="/movies/">Фильмы</a>
+            <a href="/serials/">Сериалы</a>
+            <a href="/collections/">Подборки</a>
+            <a href="/sakhtv/">SakhTV</a>
+            <a href="/seriescast/">SeriesCast</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  @import '../styles/global.css';
+</style>

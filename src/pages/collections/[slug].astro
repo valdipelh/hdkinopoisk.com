@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollections, getCollectionGroups, getMovies, getSerials, slugify } from '../../utils/data';
+
+export function getStaticPaths() {
+  const collections = getCollections();
+  const groups = getCollectionGroups(collections);
+
+  return [...groups.entries()].map(([title, items]) => ({
+    params: { slug: slugify(title) },
+    props: { title, items },
+  }));
+}
+
+const { title, items } = Astro.props;
+const movies = getMovies();
+const serials = getSerials();
+
+const movieMap = new Map(movies.map(m => [m.id, m]));
+const serialMap = new Map(serials.map(s => [s.id, s]));
+
+const contentItems = items.map(item => {
+  if (item.content_type === 'movie') {
+    const movie = movieMap.get(item.content_id);
+    return movie ? { ...movie, type: 'movie' as const } : null;
+  }
+  const serial = serialMap.get(item.content_id);
+  return serial ? { ...serial, type: 'serial' as const } : null;
+}).filter(Boolean);
+
+const movieCount = items.filter(i => i.content_type === 'movie').length;
+const serialCount = items.filter(i => i.content_type === 'serial').length;
+let countLabel = '';
+if (movieCount > 0 && serialCount > 0) {
+  countLabel = `${movieCount} фильмов и ${serialCount} сериалов`;
+} else if (movieCount > 0) {
+  countLabel = `${movieCount} фильмов`;
+} else {
+  countLabel = `${serialCount} сериалов`;
+}
+---
+
+<BaseLayout
+  title={`${title} — подборка фильмов и сериалов | hdkinopoisk.com`}
+  description={`Подборка «${title}» — ${countLabel}. Ссылки на просмотр онлайн на SeriesCast, Кинопоиск и других сервисах.`}
+>
+  <div class="container">
+    <div class="breadcrumbs">
+      <a href="/">Главная</a>
+      <span class="sep">/</span>
+      <a href="/collections/">Подборки</a>
+      <span class="sep">/</span>
+      <span>{title}</span>
+    </div>
+
+    <div class="page-title">
+      <h1>{title}</h1>
+      <p>{countLabel} в подборке</p>
+    </div>
+
+    <div class="grid">
+      {contentItems.map(item => {
+        const isMovie = (item as any).type === 'movie';
+        const slug = (item as any).slug;
+        const name = isMovie ? (item as any).ru_title : (item as any).name;
+        const origin = isMovie ? (item as any).origin_title : (item as any).ename;
+        const rating = (item as any).kp_rating;
+        const poster = (item as any).poster;
+        const href = isMovie ? `/movies/${slug}/` : `/serials/${slug}/`;
+        return (
+          <a href={href} class="card">
+            <div class="card-poster">
+              <img src={poster || '/logo/Кинопоиск HD.png'} alt={name} loading="lazy" decoding="async" />
+              {rating && <span class="card-rating">{rating}</span>}
+            </div>
+            <div class="card-body">
+              <h3>{name}</h3>
+              {origin && <span class="subtitle">{origin}</span>}
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>

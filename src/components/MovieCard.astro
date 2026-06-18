@@ -1,0 +1,26 @@
+---
+interface Props {
+  id: number;
+  slug: string;
+  title: string;
+  originTitle: string;
+  kp_rating: string;
+  poster: string;
+  type: 'movie' | 'serial';
+}
+
+const { slug, title, originTitle, kp_rating, poster, type } = Astro.props;
+const href = type === 'movie' ? `/movies/${slug}/` : `/serials/${slug}/`;
+const posterUrl = poster || '/logo/Кинопоиск HD.png';
+---
+
+<a href={href} class="card">
+  <div class="card-poster">
+    <img src={posterUrl} alt={title} loading="lazy" decoding="async" />
+    {kp_rating && <span class="card-rating">{kp_rating}</span>}
+  </div>
+  <div class="card-body">
+    <h3>{title}</h3>
+    {originTitle && <span class="subtitle">{originTitle}</span>}
+  </div>
+</a>

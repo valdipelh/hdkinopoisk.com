@@ -1,0 +1,33 @@
+---
+import type { Platform } from '../utils/data';
+
+interface Props {
+  platform: Platform;
+}
+
+const { platform } = Astro.props;
+const isFree = platform.price === '0 ₽' || platform.price.startsWith('~0');
+const priceClass = isFree ? 'free' : 'paid';
+---
+
+<a href={platform.url} target="_blank" rel="noopener noreferrer nofollow" class="platform-card">
+  <div class="platform-card-head">
+    <img src={platform.logo} alt={platform.name} class="platform-logo" loading="lazy" decoding="async" />
+    <div>
+      <div class="platform-name">{platform.name}</div>
+      <div class="platform-type">{platform.type}</div>
+    </div>
+  </div>
+  <p class="platform-desc">{platform.description}</p>
+  <div class="platform-meta">
+    <div class="platform-meta-item">
+      <span class="label">Цена/мес</span>
+      <span class={`value ${priceClass}`}>{platform.price}</span>
+    </div>
+    <div class="platform-meta-item">
+      <span class="label">Реклама</span>
+      <span class="value">{platform.ads}</span>
+    </div>
+  </div>
+  <span class="platform-cta">Открыть &rarr;</span>
+</a>

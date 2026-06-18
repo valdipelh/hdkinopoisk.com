@@ -1,0 +1,50 @@
+---
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  baseUrl: string;
+}
+
+const { currentPage, totalPages, baseUrl } = Astro.props;
+
+function getPages(): (number | 'dots')[] {
+  const pages: (number | 'dots')[] = [];
+  if (totalPages <= 7) {
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+    return pages;
+  }
+  pages.push(1);
+  if (currentPage > 3) pages.push('dots');
+  for (let i = Math.max(2, currentPage - 1); i <= Math.min(totalPages - 1, currentPage + 1); i++) {
+    pages.push(i);
+  }
+  if (currentPage < totalPages - 2) pages.push('dots');
+  pages.push(totalPages);
+  return pages;
+}
+
+const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
+const pages = getPages();
+---
+
+{totalPages > 1 && (
+  <nav class="pagination">
+    {currentPage > 1 && (
+      <a href={currentPage === 2 ? `${cleanBase}/` : `${cleanBase}/${currentPage - 1}/`}>
+        &larr;
+      </a>
+    )}
+    {pages.map(p => (
+      p === 'dots'
+        ? <span class="dots">...</span>
+        : p === currentPage
+          ? <span class="active">{p}</span>
+          : <a href={p === 1 ? `${cleanBase}/` : `${cleanBase}/${p}/`}>{p}</a>
+    ))}
+    {currentPage < totalPages && (
+      <a href={`${cleanBase}/${currentPage + 1}/`}>
+        &rarr;
+      </a>
+    )}
+  </nav>
+)}

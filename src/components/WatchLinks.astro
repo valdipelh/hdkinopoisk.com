@@ -1,0 +1,31 @@
+---
+interface Link {
+  label: string;
+  url: string;
+  primary?: boolean;
+  sakhtv?: boolean;
+}
+
+interface Props {
+  links: Link[];
+}
+
+const { links } = Astro.props;
+---
+
+<div class="watch-links">
+  <h2>Смотреть онлайн</h2>
+  <div class="watch-links-grid">
+    {links.map(link => (
+      <a
+        href={link.url}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        class:list={['watch-link', { primary: link.primary, sakhtv: link.sakhtv }]}
+      >
+        {(link.primary || link.sakhtv) && <span>&#9654;</span>}
+        {link.label}
+      </a>
+    ))}
+  </div>
+</div>

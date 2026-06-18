@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const steps = [
+  {
+    num: '1',
+    title: 'Зарегистрируйся на seriescast.ru',
+    desc: 'Перейди на сайт и создай аккаунт — это занимает 30 секунд.',
+    img: '/seriescast/pic1.png',
+  },
+  {
+    num: '2',
+    title: 'Подтверди E-mail',
+    desc: 'Проверь почту и подтверди регистрацию.',
+    img: '/seriescast/pic2.png',
+  },
+  {
+    num: '3',
+    title: 'Подключи Telegram-бота — 3 дня бесплатно',
+    desc: 'Подключи бота в Telegram и получи 3 дня полного доступа без карты и без хитростей.',
+    img: '/seriescast/pic3.png',
+  },
+];
+---
+
+<BaseLayout
+  title="SeriesCast — инструкция по подключению | hdkinopoisk.com"
+  description="SeriesCast — дешёвый и удобный сервис для просмотра фильмов и сериалов. 3 дня бесплатно при подключении Telegram-бота. Пошаговая инструкция по регистрации."
+>
+  <div class="container" style="padding: 40px 0;">
+    <div class="breadcrumbs">
+      <a href="/">Главная</a>
+      <span class="sep">/</span>
+      <span>SeriesCast</span>
+    </div>
+
+    <div style="max-width: 700px;">
+      <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 8px;">
+        SeriesCast — лучшая альтернатива
+      </h1>
+      <p style="color: var(--text-muted); margin-bottom: 32px; font-size: 1.1rem;">
+        Доступный, дешёвый и с бесплатным триалом. Никаких карт и VPN.
+      </p>
+
+      <!-- Comparison -->
+      <div class="compare-table">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th style="text-align: center; color: var(--accent-green); font-weight: 700;">SeriesCast</th>
+              <th style="text-align: center; color: var(--text-muted); font-weight: 500;">Официальные</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Бесплатный триал</td>
+              <td style="text-align: center; color: var(--accent-green);">3 дня</td>
+              <td style="text-align: center; color: var(--text-muted);">7–14 дней</td>
+            </tr>
+            <tr>
+              <td>Нужна карта для триала</td>
+              <td style="text-align: center; color: var(--accent-green);">Нет</td>
+              <td style="text-align: center; color: #ff6b6b;">Да</td>
+            </tr>
+            <tr>
+              <td>Нужен VPN</td>
+              <td style="text-align: center; color: var(--accent-green);">Нет</td>
+              <td style="text-align: center; color: var(--accent-green);">Нет</td>
+            </tr>
+            <tr>
+              <td>Реклама</td>
+              <td style="text-align: center; color: var(--accent-green);">Нет</td>
+              <td style="text-align: center; color: var(--accent-green);">Нет</td>
+            </tr>
+            <tr>
+              <td>Цена</td>
+              <td style="text-align: center; font-weight: 700; color: var(--accent-green);">0–300 &#8381;/мес</td>
+              <td style="text-align: center; color: var(--text-muted);">499–899 &#8381;/мес</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Steps -->
+      <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 24px;">Как начать смотреть</h2>
+
+      <div class="steps-list">
+        {steps.map(step => (
+          <div class="step-item">
+            <div class="step-num">{step.num}</div>
+            <div class="step-content">
+              <h3>{step.title}</h3>
+              <p>{step.desc}</p>
+              <img src={step.img} alt={step.title} loading="lazy" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <a
+        href="https://seriescast.ru"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="promo-link"
+        style="font-size: 1.05rem; padding: 16px 32px;"
+      >
+        &#9654; Перейти на SeriesCast
+      </a>
+
+      <!-- SEO -->
+      <section style="margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border);">
+        <div class="seo-text">
+          <h2>Почему SeriesCast</h2>
+          <p>SeriesCast — это онлайн-кинотеатр без рекламы с библиотекой фильмов и сериалов в HD-качестве. Главное отличие от официальных сервисов — простой старт без банковской карты: достаточно зарегистрироваться и подключить Telegram-бота, чтобы получить 3 дня полного доступа бесплатно.</p>
+          <p>После окончания пробного периода подписка стоит от 0 до 300 ₽/мес — это дешевле, чем у Кинопоиска, Okko или IVI. Сервис работает без VPN, поддерживает все платформы и регулярно обновляет каталог новинками.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

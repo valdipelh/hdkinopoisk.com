@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MovieCard from '../components/MovieCard.astro';
+import PlatformCard from '../components/PlatformCard.astro';
+import {
+  getMovies,
+  getSerials,
+  getCollections,
+  getCollectionGroups,
+  getPlatforms,
+  slugify,
+} from '../utils/data';
+
+const movies = getMovies().sort((a, b) => parseFloat(b.kp_rating || '0') - parseFloat(a.kp_rating || '0'));
+const serials = getSerials().sort((a, b) => parseFloat(b.kp_rating || '0') - parseFloat(a.kp_rating || '0'));
+const collections = getCollections();
+const collectionGroups = getCollectionGroups(collections);
+const platforms = getPlatforms();
+
+const topMovies = movies.slice(0, 12);
+const topSerials = serials.slice(0, 12);
+const collectionEntries = [...collectionGroups.entries()].slice(0, 8);
+const featuredPlatforms = [...platforms.freemium.slice(0, 4), ...platforms.free.slice(0, 4)];
+---
+
+<BaseLayout
+  title="HD Кинопоиск — все площадки для просмотра фильмов и сериалов онлайн"
+  description="Полный каталог площадок для просмотра фильмов и сериалов. Платные и бесплатные стриминги, рейтинги, подборки и описания. SakhTV, SeriesCast, Кинопоиск, Okko, IVI, HDrezka и другие."
+>
+  <!-- Hero -->
+  <section class="hero container">
+    <h1>Смотри фильмы на <span class="accent">HD Кинопоиск</span></h1>
+    <p>Все площадки для просмотра в одном месте. Каталог из {movies.length.toLocaleString('ru')} фильмов и {serials.length.toLocaleString('ru')} сериалов с описаниями, рейтингами и ссылками.</p>
+    <a href="/platforms/" class="promo-link">
+      &#9654; Все площадки
+    </a>
+  </section>
+
+  <!-- Featured platforms -->
+  <section class="section container">
+    <div class="section-header">
+      <h2>Популярные площадки</h2>
+      <a href="/platforms/">Все сервисы &rarr;</a>
+    </div>
+    <div class="platform-grid">
+      {featuredPlatforms.map(p => <PlatformCard platform={p} />)}
+    </div>
+  </section>
+
+  <!-- SakhTV promo (top recommendation) -->
+  <section class="container">
+    <div class="promo">
+      <h3>Рекомендуем: SakhTV</h3>
+      <p>Без VPN, без карты — просто подключи бота в Telegram и получи 3 дня бесплатного доступа к фильмам и сериалам без рекламы. Для новых пользователей — промокод <code style="background: var(--bg-alt); padding: 2px 6px; border-radius: 4px; color: var(--accent-green); font-weight: 700;">leto2025</code> на бесплатный месяц.</p>
+      <a href="/sakhtv/" class="btn">&#9654; Как подключить — инструкция</a>
+    </div>
+  </section>
+
+  <!-- SeriesCast promo -->
+  <section class="container" style="padding-top: 0;">
+    <div class="promo">
+      <h3>Также рекомендуем: SeriesCast</h3>
+      <p>Сервис того же бренда — 3 дня бесплатно через Telegram-бота, без рекламы и без банковской карты.</p>
+      <a href="/seriescast/" class="btn">&#9654; Инструкция по SeriesCast</a>
+    </div>
+  </section>
+
+  <!-- Top Movies -->
+  <section class="section container">
+    <div class="section-header">
+      <h2>Лучшие фильмы</h2>
+      <a href="/movies/">Все фильмы &rarr;</a>
+    </div>
+    <div class="grid">
+      {topMovies.map(m => (
+        <MovieCard
+          id={m.id}
+          slug={m.slug}
+          title={m.ru_title}
+          originTitle={m.origin_title}
+          kp_rating={m.kp_rating}
+          poster={m.poster}
+          type="movie"
+        />
+      ))}
+    </div>
+  </section>
+
+  <!-- Top Serials -->
+  <section class="section container">
+    <div class="section-header">
+      <h2>Лучшие сериалы</h2>
+      <a href="/serials/">Все сериалы &rarr;</a>
+    </div>
+    <div class="grid">
+      {topSerials.map(s => (
+        <MovieCard
+          id={s.id}
+          slug={s.slug}
+          title={s.name}
+          originTitle={s.ename}
+          kp_rating={s.kp_rating}
+          poster={s.poster}
+          type="serial"
+        />
+      ))}
+    </div>
+  </section>
+
+  <!-- Collections preview -->
+  <section class="section container">
+    <div class="section-header">
+      <h2>Подборки</h2>
+      <a href="/collections/">Все подборки &rarr;</a>
+    </div>
+    <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));">
+      {collectionEntries.map(([title, items]) => {
+        const movieCount = items.filter(i => i.content_type === 'movie').length;
+        const serialCount = items.filter(i => i.content_type === 'serial').length;
+        let countLabel = '';
+        if (movieCount > 0 && serialCount > 0) {
+          countLabel = `${movieCount} фильмов и ${serialCount} сериалов`;
+        } else if (movieCount > 0) {
+          countLabel = `${movieCount} фильмов`;
+        } else {
+          countLabel = `${serialCount} сериалов`;
+        }
+        return (
+          <a href={`/collections/${slugify(title)}/`} class="collection-card">
+            <h3>{title}</h3>
+            <span class="count">{countLabel}</span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- SEO content -->
+  <section class="container" style="padding: 40px 0;">
+    <div class="seo-text">
+      <h2>Что такое HD Кинопоиск?</h2>
+      <p>HD Кинопоиск — это каталог всех площадок, где можно легально и удобно смотреть фильмы и сериалы онлайн. Мы собрали в одном месте официальные стриминги (Кинопоиск HD, Okko, IVI, START, Wink, Premier, Амедиатека), зарубежные сервисы (Netflix, Apple TV+, Disney+), почти бесплатные альтернативы (SeriesCast, Кинопаб, Soap4.me, Lampa) и бесплатные сайты (HDrezka, LordFilm, Kinogo и другие).</p>
+      <p>Для каждого из {movies.length.toLocaleString('ru')} фильмов и {serials.length.toLocaleString('ru')} сериалов в каталоге доступно описание, рейтинг Кинопоиска и IMDb, постер и прямые ссылки на просмотр в разных сервисах — от SeriesCast до зеркал Кинопоиска (Gold, Film, GG, CX, VIP, CFD).</p>
+      <p><strong style="color: var(--accent-green);">Рекомендуем SakhTV</strong> — дешёвый сервис с 3-дневным бесплатным пробным периодом. Для активации не нужна банковская карта — просто подключите Telegram-бота. Для новых пользователей действует промокод <code style="background: var(--bg-alt); padding: 2px 6px; border-radius: 4px;">leto2025</code> на бесплатный месяц. Также рекомендуем SeriesCast — сервис того же бренда.</p>
+    </div>
+  </section>
+</BaseLayout>
